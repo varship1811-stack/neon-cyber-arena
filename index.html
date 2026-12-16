@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#00f5ff" />
+    <meta
+      name="description"
+      content="Neon Cyber Arena - Fast-paced P2P multiplayer cyber shooter & brawler with AI bots, co-op survival waves, and zero-cost browser & Android play."
+    />
+    <title>Neon Cyber Arena — Multiplayer Cyber Brawler</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <canvas id="arena-canvas"></canvas>
+
+    <!-- HUD (shown during active match) -->
+    <div id="hud" class="hud hidden">
+      <div class="hud-top">
+        <div class="hud-bars">
+          <div class="bar-row">
+            <span class="bar-label">HP</span>
+            <div class="bar-track"><div id="hud-hp-fill" class="bar-fill hp"></div></div>
+            <span id="hud-hp-text" class="bar-val">120</span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">SH</span>
+            <div class="bar-track"><div id="hud-sh-fill" class="bar-fill shield"></div></div>
+            <span id="hud-sh-text" class="bar-val">60</span>
+          </div>
+          <div class="cooldown-row">
+            <div id="hud-dash-cd" class="cd-pill">DASH [SPACE]</div>
+            <div id="hud-abil-cd" class="cd-pill">ABILITY [E]</div>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div id="hud-mode-badge" class="mode-badge">CYBER BRAWL • 03:00</div>
+          <div id="hud-room-badge" class="room-badge hidden" title="Click to copy invite link">
+            ROOM: <strong id="hud-room-code">------</strong> 📋
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-actions">
+            <button id="btn-mute" class="icon-btn" title="Toggle Sound">🔊</button>
+            <button id="btn-leave" class="icon-btn danger" title="Leave Match">✕</button>
+          </div>
+          <div id="hud-leaderboard" class="mini-board"></div>
+          <div id="hud-killfeed" class="killfeed"></div>
+        </div>
+      </div>
+
+      <!-- Mobile Touch Controls -->
+      <div id="touch-controls" class="touch-controls hidden">
+        <div id="touch-move" class="stick-zone left">
+          <div class="stick-base"><div id="touch-move-knob" class="stick-knob"></div></div>
+          <span class="stick-hint">MOVE</span>
+        </div>
+        <div class="touch-btns">
+          <button id="touch-dash" class="touch-action-btn">DASH</button>
+          <button id="touch-ability" class="touch-action-btn accent">SKILL</button>
+        </div>
+        <div id="touch-aim" class="stick-zone right">
+          <div class="stick-base"><div id="touch-aim-knob" class="stick-knob fire"></div></div>
+          <span class="stick-hint">AIM / FIRE</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Lobby Overlay -->
+    <div id="lobby-overlay" class="overlay">
+      <div class="panel lobby-panel">
+        <header class="lobby-header">
+          <div>
+            <div class="eyebrow">P2P WEBRTC + AI ARENA</div>
+            <h1>NEON CYBER ARENA</h1>
+          </div>
+          <div class="wallet-bar">
+            <span class="pill credits">⚡ <strong id="ui-credits">0</strong> CR</span>
+            <span class="pill xp">★ <strong id="ui-best-score">0</strong> BEST</span>
+            <button id="btn-daily-crate" class="btn small gold">🎁 DAILY CRATE</button>
+            <button id="btn-shop" class="btn small">🛒 VAULT</button>
+            <button id="btn-settings" class="btn small">⚙</button>
+          </div>
+        </header>
+
+        <div class="lobby-grid">
+          <section class="card">
+            <h2>1. PILOT &amp; CLASS</h2>
+            <label class="field">
+              <span>CALLSIGN</span>
+              <input id="input-nickname" type="text" maxlength="14" placeholder="CYBER_ACE" />
+            </label>
+            <div id="class-cards" class="class-cards"></div>
+          </section>
+
+          <section class="card">
+            <h2>2. ARENA MODE &amp; DEPLOY</h2>
+            <div id="mode-cards" class="mode-cards"></div>
+
+            <div class="deploy-actions">
+              <button id="btn-play-solo" class="btn primary big">⚡ PLAY SOLO / BOTS</button>
+              <button id="btn-host-room" class="btn accent big">🌐 HOST MULTIPLAYER</button>
+            </div>
+
+            <div class="join-row">
+              <input id="input-room-code" type="text" maxlength="8" placeholder="ROOM CODE (e.g. A7K9P2)" />
+              <button id="btn-join-room" class="btn">JOIN ROOM</button>
+            </div>
+            <div id="net-status" class="net-status">Ready • Zero-cost P2P WebRTC + Bot Backfill</div>
+          </section>
+        </div>
+
+        <footer class="lobby-footer">
+          <span>PC: WASD + Mouse + Space (Dash) + E (Skill)</span>
+          <span>Mobile: Dual Virtual Joysticks</span>
+          <span id="provider-badge">Monetization: Standalone Ready</span>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Cyber Vault (Shop) Modal -->
+    <div id="shop-modal" class="overlay hidden">
+      <div class="panel modal-panel">
+        <div class="modal-head">
+          <h2>⚡ CYBER VAULT — SKINS &amp; SUPPORTER</h2>
+          <button id="btn-close-shop" class="icon-btn">✕</button>
+        </div>
+        <p class="muted">Earn Neon Credits by defeating rivals, clearing waves, or claiming Daily Crates.</p>
+        <div id="skin-grid" class="skin-grid"></div>
+        <div class="supporter-box">
+          <div>
+            <strong>Indie Supporter Pack</strong>
+            <p class="muted">Support development on itch.io or share the game with friends to unlock bonus cosmetics.</p>
+          </div>
+          <a id="link-supporter" class="btn gold" target="_blank" rel="noopener noreferrer">💎 SUPPORT / TIP</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="overlay hidden">
+      <div class="panel modal-panel">
+        <div class="modal-head">
+          <h2>⚙ SETTINGS &amp; PUBLISHING INFO</h2>
+          <button id="btn-close-settings" class="icon-btn">✕</button>
+        </div>
+        <div class="settings-list">
+          <label class="range-field">
+            <span>SFX Volume</span>
+            <input id="range-sfx" type="range" min="0" max="1" step="0.05" />
+          </label>
+          <label class="range-field">
+            <span>Synth Music Volume</span>
+            <input id="range-music" type="range" min="0" max="1" step="0.05" />
+          </label>
+        </div>
+        <div class="info-box">
+          <h3>Monetization Adapter Status</h3>
+          <p id="settings-ad-info" class="muted"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Match Over / Summary Overlay -->
+    <div id="summary-modal" class="overlay hidden">
+      <div class="panel summary-panel">
+        <div id="summary-badge" class="eyebrow">MATCH COMPLETE</div>
+        <h2 id="summary-title">VICTORY</h2>
+        <div id="summary-stats" class="summary-stats"></div>
+        <div class="summary-actions">
+          <button id="btn-revive" class="btn gold hidden">⚡ SECOND WIND REVIVE (REWARD)</button>
+          <button id="btn-double-credits" class="btn accent">⚡ 2X CREDITS BONUS (REWARD)</button>
+          <button id="btn-play-again" class="btn primary">↻ PLAY AGAIN</button>
+          <button id="btn-back-lobby" class="btn">⌂ LOBBY</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

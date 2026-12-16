@@ -1,0 +1,24 @@
+{
+  "name": "neon-cyber-arena",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Neon Cyber Arena - Fast-paced P2P multiplayer top-down cyber shooter & brawler with AI bots, survival waves, and zero-cost publishing/monetization hooks.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:relative": "tsc --noEmit && VITE_BASE=./ vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "package:web": "pnpm build:relative && node scripts/package-web.mjs"
+  },
+  "dependencies": {
+    "peerjs": "^1.5.5"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0",
+    "vitest": "^3.0.5"
+  }
+}
